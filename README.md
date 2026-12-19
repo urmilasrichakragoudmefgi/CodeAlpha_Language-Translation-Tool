@@ -1,4 +1,4 @@
-# Urmila Sri Chakra Goud Translator(COde Alpha task-1)
+# Urmila Sri Chakra Goud Translator(Code Alpha task-1 Language Translation Tool)
 
 A web-based language translation tool powered by **Python Flask** and the **Google Gemini API (`gemini-3.5-flash-lite`)**. It features a high-contrast light/dark interface, automatic language detection, voice input/output, and session-based translation history while keeping your API key securely stored on the backend.
 
