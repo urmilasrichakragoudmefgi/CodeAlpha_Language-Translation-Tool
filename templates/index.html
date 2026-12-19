@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Urmila Sri Chakra Goud Translator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          keyframes: {
+            shimmer: {
+              '0%': { backgroundPosition: '-200% 0' },
+              '100%': { backgroundPosition: '200% 0' },
+            },
+            pulseRing: {
+              '0%': { transform: 'scale(0.95)', boxShadow: '0 0 0 0 rgba(113, 113, 122, 0.7)' },
+              '70%': { transform: 'scale(1)', boxShadow: '0 0 0 8px rgba(113, 113, 122, 0)' },
+              '100%': { transform: 'scale(0.95)', boxShadow: '0 0 0 0 rgba(113, 113, 122, 0)' },
+            }
+          },
+          animation: {
+            shimmer: 'shimmer 1.8s infinite linear',
+            'pulse-ring': 'pulseRing 1.5s cubic-bezier(0.24, 0, 0.38, 1) infinite',
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body class="bg-[#fafafa] text-[#09090b] dark:bg-[#09090b] dark:text-[#fafafa] font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-zinc-200/80 dark:border-zinc-800/80 bg-[#fafafa]/80 dark:bg-[#09090b]/80 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-[#09090b] dark:bg-[#fafafa] text-[#fafafa] dark:text-[#09090b] flex items-center justify-center shadow-sm">
+          <i data-lucide="languages" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-semibold tracking-tight leading-none">Code Alpha</h1>
+          <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5"> Flask Backend</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-zinc-200 dark:border-zinc-800 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+          <kbd class="font-sans">Ctrl</kbd> + <kbd class="font-sans">Enter</kbd> to translate
+        </span>
+
+        <button id="themeToggle" title="Toggle theme" class="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors">
+          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+        </button>
+
+        <button id="historyBtn" title="Translation History" class="relative p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors flex items-center gap-1.5">
+          <i data-lucide="history" class="w-4 h-4"></i>
+          <span id="historyBadge" class="hidden text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[#09090b] text-[#fafafa] dark:bg-[#fafafa] dark:text-[#09090b]">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-5">
+
+    <!-- Language Control Bar -->
+    <div class="bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-2 sm:p-2.5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2 shadow-sm">
+      <div class="flex-1 flex items-center gap-2 min-w-0">
+        <div class="hidden lg:flex items-center gap-1">
+          <button data-src="auto" class="src-pill">Auto</button>
+          <button data-src="en" class="src-pill">English</button>
+          <button data-src="te" class="src-pill">Telugu</button>
+        </div>
+        <select id="sourceLang" class="flex-1 min-w-[140px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-lg px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#09090b] dark:focus:ring-[#fafafa]"></select>
+      </div>
+
+      <button id="swapBtn" title="Swap languages" class="self-center p-2 rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-transform duration-300">
+        <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+      </button>
+
+      <div class="flex-1 flex items-center gap-2 justify-end min-w-0">
+        <select id="targetLang" class="flex-1 min-w-[140px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-lg px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#09090b] dark:focus:ring-[#fafafa]"></select>
+        <div class="hidden lg:flex items-center gap-1">
+          <button data-tgt="es" class="tgt-pill">Spanish</button>
+          <button data-tgt="hi" class="tgt-pill">Hindi</button>
+          <button data-tgt="te" class="tgt-pill">Telugu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dual Cards -->
+    <div id="workspaceGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 flex-1">
+      <!-- Source Card -->
+      <div class="bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-sm flex flex-col overflow-hidden transition-colors focus-within:border-zinc-400 dark:focus-within:border-zinc-600">
+        <div class="flex items-center justify-between px-4 py-2.5 border-b border-zinc-100 dark:border-zinc-800/80">
+          <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
+            Source Text
+            <span id="detectedBadge" class="hidden px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-[#09090b] dark:text-[#fafafa] text-[10px] font-semibold"></span>
+          </span>
+          <button id="clearBtn" class="text-xs text-zinc-400 hover:text-[#09090b] dark:hover:text-[#fafafa] transition-colors hidden">Clear</button>
+        </div>
+
+        <textarea
+          id="sourceText"
+          maxlength="5000"
+          placeholder="Type or paste text here to translate..."
+          class="flex-1 w-full min-h-[240px] sm:min-h-[280px] p-5 bg-transparent resize-none text-base sm:text-lg leading-relaxed placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:outline-none"
+        ></textarea>
+
+        <div class="h-[2px] w-full bg-zinc-100 dark:bg-zinc-800">
+          <div id="charProgress" class="h-full bg-[#09090b] dark:bg-[#fafafa] transition-all duration-150" style="width: 0%"></div>
+        </div>
+
+        <div class="px-4 py-3 flex items-center justify-between bg-zinc-50/50 dark:bg-zinc-900/40">
+          <div class="flex items-center gap-1.5">
+            <button id="micBtn" title="Speech to Text" class="p-2 rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 transition-colors">
+              <i data-lucide="mic" class="w-4 h-4"></i>
+            </button>
+            <button id="speakSourceBtn" title="Listen" class="p-2 rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 transition-colors">
+              <i data-lucide="volume-2" class="w-4 h-4"></i>
+            </button>
+            <span id="charCount" class="text-xs text-zinc-400 ml-2 tabular-nums">0 / 5000</span>
+          </div>
+
+          <button id="translateBtn" class="px-4 py-2 rounded-lg bg-[#09090b] hover:bg-zinc-800 dark:bg-[#fafafa] dark:hover:bg-zinc-200 text-[#fafafa] dark:text-[#09090b] text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-50">
+            <span>Translate</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Target Card -->
+      <div class="bg-zinc-50/70 dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-sm flex flex-col overflow-hidden">
+        <div class="flex items-center justify-between px-4 py-2.5 border-b border-zinc-100 dark:border-zinc-800/80">
+          <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Translation</span>
+          <button id="expandBtn" title="Toggle expanded view" class="text-zinc-400 hover:text-[#09090b] dark:hover:text-[#fafafa] transition-colors">
+            <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <div class="relative flex-1 min-h-[240px] sm:min-h-[280px] p-5 overflow-y-auto">
+          <div id="loadingSkeleton" class="hidden space-y-3 pt-1">
+            <div class="h-4 w-11/12 rounded skeleton-bar animate-shimmer"></div>
+            <div class="h-4 w-4/5 rounded skeleton-bar animate-shimmer"></div>
+            <div class="h-4 w-2/3 rounded skeleton-bar animate-shimmer"></div>
+          </div>
+
+          <div id="targetText" class="text-base sm:text-lg leading-relaxed whitespace-pre-wrap text-[#09090b] dark:text-[#fafafa]"></div>
+          <p id="targetPlaceholder" class="text-zinc-400 dark:text-zinc-600 text-base sm:text-lg select-none">Translation will appear here...</p>
+        </div>
+
+        <div class="px-4 py-3 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between bg-zinc-100/50 dark:bg-zinc-900/50">
+          <div class="flex items-center gap-1.5">
+            <button id="speakTargetBtn" title="Listen" class="p-2 rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 transition-colors disabled:opacity-40" disabled>
+              <i data-lucide="volume-2" class="w-4 h-4"></i>
+            </button>
+            <button id="copyBtn" title="Copy translation" class="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-medium flex items-center gap-1.5 transition-colors disabled:opacity-40" disabled>
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span id="copyLabel">Copy</span>
+            </button>
+          </div>
+          <span id="statusText" class="text-[11px] text-zinc-500 dark:text-zinc-400"></span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Slide-Over History Drawer -->
+  <div id="historyBackdrop" class="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-40 hidden opacity-0 transition-opacity duration-200"></div>
+  <aside id="historyDrawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white dark:bg-[#18181b] border-l border-zinc-200 dark:border-zinc-800 z-50 transform translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
+    <div class="p-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+      <h2 class="text-sm font-semibold flex items-center gap-2">
+        <i data-lucide="history" class="w-4 h-4"></i>
+        Translation History
+      </h2>
+      <div class="flex items-center gap-2">
+        <button id="clearHistoryBtn" class="text-xs text-zinc-500 hover:text-[#09090b] dark:hover:text-[#fafafa] transition-colors">Clear all</button>
+        <button id="closeHistoryBtn" class="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+    <div class="p-3 border-b border-zinc-100 dark:border-zinc-800/80">
+      <div class="relative">
+        <i data-lucide="search" class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"></i>
+        <input id="historySearch" type="text" placeholder="Search history..." class="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 focus:outline-none focus:ring-2 focus:ring-[#09090b] dark:focus:ring-[#fafafa]" />
+      </div>
+    </div>
+    <div id="historyList" class="flex-1 overflow-y-auto p-3 space-y-2.5">
+      <p class="text-xs text-zinc-400 text-center py-10">No translations yet in this session.</p>
+    </div>
+  </aside>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#09090b] dark:bg-[#fafafa] text-[#fafafa] dark:text-[#09090b] text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-200 translate-y-2"></div>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
